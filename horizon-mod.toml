@@ -1,0 +1,701 @@
+id = "smooth_scrolling"
+name = "Smooth Scrolling"
+version = "0.1.0-rc.1"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+license = "GPL-3.0-only"
+credits = "Original Smooth Scrolling mod by SmajloSlovakian (Smajslo)"
+
+[native]
+game = "26.3"
+horizon = "0b14f8acfd97fa2c750e42795249dcc981178ca4"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+[[native.mixin]]
+id = "capture_hotbar_wheel"
+target = "horizon_client::game::play_input::Game<'_>::hotbar_wheel_step"
+kind = "HEAD"
+helper = "src/mixins/wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "observe_hotbar_wheel"
+target = "horizon_client::game::play_input::Game<'_>::hotbar_wheel_step"
+kind = "RETURN"
+helper = "src/mixins/wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "wheel", ty = "i32", value = "wheel" },
+]
+
+[[native.mixin]]
+id = "capture_hotbar_layer"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_gui_layer_pre"
+kind = "RETURN"
+helper = "src/mixins/hotbar_layer_start.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "layer", ty = "&str", value = "layer" },
+    { name = "draw", ty = "&HudBatch", value = "&*draw" },
+    { name = "canceled", ty = "&bool", value = "&*canceled" },
+]
+
+[[native.mixin]]
+id = "animate_hotbar_selection"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_gui_layer_post"
+kind = "HEAD"
+helper = "src/mixins/hotbar_layer_end.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "layer", ty = "&str", value = "layer" },
+    { name = "draw", ty = "&mut HudBatch", value = "&mut *draw" },
+]
+
+[[native.mixin]]
+id = "chat_arrival_start"
+target = "horizon_client::game::chat::Game<'_>::draw_chat"
+kind = "BEFORE_CALL"
+selector = "self.ui.chat.draw_at"
+cancellable = true
+ordinal = 0
+require = 1
+helper = "src/mixins/chat_arrival_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "focused", ty = "bool", value = "$local:focused:0" },
+    { name = "offset", ty = "[f32; 2]", value = "$local:offset:0" },
+    { name = "ticks", ty = "f32", value = "$local:now:0" },
+]
+
+[[native.mixin]]
+id = "chat_arrival_end"
+target = "horizon_client::game::chat::Game<'_>::draw_chat"
+kind = "RETURN"
+helper = "src/mixins/chat_arrival_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.module]]
+id = "focused_chat"
+file = "crates/horizon-client/src/game/interface/chat.rs"
+name = "smooth_chat"
+source = "src/focused_chat_native.rs"
+
+[[native.mixin]]
+id = "chat_pointer_click"
+target = "horizon_client::game::chat::Game<'_>::chat_click"
+kind = "HEAD"
+helper = "src/mixins/chat_pointer_click.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "chat_pointer_click_end"
+target = "horizon_client::game::chat::Game<'_>::chat_click"
+kind = "RETURN"
+helper = "src/mixins/chat_pointer_click_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "chat_pointer_hover"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "AFTER_CALL"
+selector = "horizon_client::screen_draw::paint_tooltip"
+result = "()"
+ordinal = 0
+require = 1
+helper = "src/mixins/chat_pointer_hover.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "chat_icons_start"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "BEFORE_CALL"
+selector = "horizon_client::hud_layout::paint"
+ordinal = 0
+require = 1
+helper = "src/mixins/chat_icons_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&HudBatch", value = "&*batch" },
+]
+
+[[native.mixin]]
+id = "chat_icons_end"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "AFTER_CALL"
+selector = "horizon_client::hud_layout::paint"
+result = "()"
+ordinal = 0
+require = 1
+helper = "src/mixins/chat_icons_end.rs"
+bindings = [
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "chat_pointer_hover_end"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "RETURN"
+helper = "src/mixins/chat_pointer_hover_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.module]]
+id = "smooth_lists"
+file = "crates/horizon-client/src/game/interface/options.rs"
+name = "smooth_lists"
+source = "src/lists_native.rs"
+
+[[native.mixin]]
+id = "pack_frame"
+target = "horizon_client::game::options::Game<'_>::draw_options"
+kind = "HEAD"
+helper = "src/mixins/pack_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "pack_wheel"
+target = "horizon_client::game::options::Game<'_>::options_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/pack_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "amount", ty = "f32", value = "amount" },
+]
+
+[[native.mixin]]
+id = "startup_pack_begin"
+target = "horizon_client::game::startup_menu::Loading::menu_event"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/startup_pack_begin.rs"
+bindings = [
+    { name = "loading", ty = "&mut Loading", value = "&mut *self" },
+    { name = "event", ty = "&WindowEvent", value = "&event" },
+]
+
+[[native.mixin]]
+id = "startup_pack_frame"
+target = "horizon_client::game::startup_menu::Loading::draw_menu"
+kind = "HEAD"
+helper = "src/mixins/startup_pack_frame.rs"
+bindings = [
+    { name = "loading", ty = "&mut Loading", value = "&mut *self" },
+    { name = "batch", ty = "&HudBatch", value = "&*batch" },
+]
+
+[[native.mixin]]
+id = "title_frame"
+target = "horizon_client::game::Game<'_>::hud_layers"
+kind = "HEAD"
+helper = "src/mixins/title_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "size", ty = "[u32; 2]", value = "size" },
+]
+
+[[native.mixin]]
+id = "title_wheel"
+target = "horizon_client::game::Game<'_>::handle_window_event_inner"
+kind = "HEAD"
+helper = "src/mixins/title_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "event", ty = "&WindowEvent", value = "&event" },
+]
+
+[[native.module]]
+id = "creative_grid"
+file = "crates/horizon-client/src/game/interface/creative_screen.rs"
+name = "smooth_grid"
+source = "src/creative_native.rs"
+
+[[native.mixin]]
+id = "creative_input"
+target = "horizon_client::game::bundles::Game<'_>::bundle_scroll"
+kind = "RETURN"
+helper = "src/mixins/creative_input.rs"
+bindings = [
+    { name = "consumed", ty = "bool", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "horizontal", ty = "f64", value = "x" },
+    { name = "amount", ty = "f64", value = "y" },
+]
+
+[[native.module]]
+id = "edit_box"
+file = "crates/horizon-client/src/game.rs"
+name = "smooth_edit_box"
+source = "src/edit_box_native.rs"
+
+[[native.mixin]]
+id = "creative_search_click"
+target = "horizon_client::game::creative_screen::Game<'_>::creative_search_click"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/creative_search_click.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "ox", ty = "f32", value = "ox" },
+    { name = "oy", ty = "f32", value = "oy" },
+]
+
+[[native.mixin]]
+id = "creative_frame"
+target = "horizon_client::game::creative_screen::Game<'_>::draw_creative"
+kind = "HEAD"
+helper = "src/mixins/creative_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "creative_pick"
+target = "horizon_client::game::inventory_slots::Game<'_>::slot_at"
+kind = "HEAD"
+helper = "src/mixins/creative_pick.rs"
+cancellable = true
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&HudBatch", value = "batch" },
+    { name = "x", ty = "f32", value = "x" },
+    { name = "y", ty = "f32", value = "y" },
+]
+
+[[native.mixin]]
+id = "creative_paint"
+target = "horizon_client::game::inventory_slots::Game<'_>::draw_item"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/creative_paint.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "x", ty = "f32", value = "x" },
+    { name = "y", ty = "f32", value = "y" },
+]
+
+[[native.mixin]]
+id = "creative_highlight"
+target = "horizon_client::game::inventory_slots::Game<'_>::draw_slot_highlight"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/creative_highlight.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&HudBatch", value = "&*batch" },
+    { name = "x", ty = "f32", value = "x" },
+    { name = "y", ty = "f32", value = "y" },
+]
+
+[[native.mixin]]
+id = "creative_thumb"
+target = "horizon_client::game::potions::Game<'_>::draw_inventory_effects"
+kind = "HEAD"
+helper = "src/mixins/creative_thumb.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "creative_bg"
+target = "horizon_client::game::screen_backgrounds::Game<'_>::draw_screen_phase"
+kind = "HEAD"
+helper = "src/mixins/creative_bg.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "phase", ty = "horizon_client::screen_draw::RenderPhase", value = "phase" },
+]
+
+[[native.mixin]]
+id = "creative_edge_tooltip"
+target = "horizon_client::game::inventory_slots::Game<'_>::draw_carried"
+kind = "HEAD"
+helper = "src/mixins/creative_edge_tooltip.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.module]]
+id = "settings"
+file = "crates/horizon-client/src/game/interface/options.rs"
+name = "smooth_settings"
+source = "src/settings_native.rs"
+
+[[native.mixin]]
+id = "settings_reload"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_client_resources_reloaded"
+kind = "HEAD"
+helper = "src/mixins/settings_reload.rs"
+
+[[native.module]]
+id = "suggestions"
+file = "crates/horizon-client/src/game/interface/chat.rs"
+name = "smooth_suggestions"
+source = "src/suggestions_native.rs"
+
+[[native.mixin]]
+id = "suggestions_frame"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "HEAD"
+helper = "src/mixins/suggestions_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "suggestions_paint_start"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "BEFORE_CALL"
+selector = "horizon_client::screen_draw::paint"
+ordinal = 0
+require = 2
+helper = "src/mixins/suggestions_paint_start.rs"
+bindings = [
+    { name = "batch", ty = "&HudBatch", value = "&*batch" },
+]
+
+[[native.mixin]]
+id = "suggestions_paint_end"
+target = "horizon_client::game::chat::Game<'_>::draw_chat_screen"
+kind = "AFTER_CALL"
+selector = "horizon_client::screen_draw::paint"
+ordinal = 0
+require = 2
+result = "Option<usize>"
+helper = "src/mixins/suggestions_paint_end.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "suggestions_wheel"
+target = "horizon_client::game::chat::Game<'_>::chat_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/suggestions_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "amount", ty = "f32", value = "amount" },
+]
+
+[[native.mixin]]
+id = "suggestions_key_start"
+target = "horizon_client::game::chat::Game<'_>::chat_key_code"
+kind = "HEAD"
+helper = "src/mixins/suggestions_key_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "key", ty = "KeyCode", value = "key" },
+]
+
+[[native.mixin]]
+id = "suggestions_key_end"
+target = "horizon_client::game::chat::Game<'_>::chat_key_code"
+kind = "RETURN"
+helper = "src/mixins/suggestions_key_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "static_hotbar_item"
+target = "horizon_client::game::inventory_slots::Game<'_>::draw_item"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/static_hotbar_item.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+    { name = "x", ty = "f32", value = "x" },
+    { name = "y", ty = "f32", value = "y" },
+]
+
+[[native.module]]
+id = "text_input"
+file = "crates/horizon-client/src/game/interface/chat.rs"
+name = "smooth_text"
+source = "src/text_native.rs"
+
+[[native.mixin]]
+id = "text_wheel_post"
+target = "horizon_client::game::native_hooks::Game<'_>::screen_mouse_post"
+kind = "HEAD"
+helper = "src/mixins/text_wheel_post.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "post", ty = "&ScreenMousePost", value = "&post" },
+]
+
+[[native.module]]
+id = "touchpad"
+file = "crates/horizon-client/src/game.rs"
+name = "smooth_touchpad"
+source = "src/touchpad_native.rs"
+
+[[native.mixin]]
+id = "touchpad_capture"
+target = "horizon_client::game::Game<'_>::handle_window_event_inner"
+kind = "HEAD"
+priority = 200
+helper = "src/mixins/touchpad_capture.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "event", ty = "&WindowEvent", value = "&event" },
+]
+
+[[native.mixin]]
+id = "touchpad_idle"
+target = "horizon_client::game::window_handler::Game<'_>::idle"
+kind = "HEAD"
+helper = "src/mixins/touchpad_idle.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "event_loop", ty = "&dyn EventLoopCtl", value = "event_loop" },
+]
+
+[[native.mixin]]
+id = "settings_page"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_refresh"
+kind = "HEAD"
+helper = "src/mixins/settings_page.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "i", ty = "usize", value = "i" },
+]
+
+[[native.mixin]]
+id = "settings_changed"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_setting_changed"
+kind = "HEAD"
+helper = "src/mixins/settings_changed.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "mod_id", ty = "&str", value = "mod_id" },
+    { name = "key", ty = "&str", value = "key" },
+]
+
+[[native.mixin]]
+id = "options_wheel_end"
+target = "horizon_client::game::options::Game<'_>::options_scroll"
+kind = "RETURN"
+helper = "src/mixins/options_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "Result<()>", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "options_draw_end"
+target = "horizon_client::game::options::Game<'_>::draw_options"
+kind = "RETURN"
+helper = "src/mixins/options_draw_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "options_mouse_start"
+target = "horizon_client::game::options::Game<'_>::options_mouse"
+kind = "HEAD"
+helper = "src/mixins/options_mouse_start.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "pressed", ty = "bool", value = "pressed" },
+    { name = "right", ty = "bool", value = "right" },
+]
+
+[[native.mixin]]
+id = "options_mouse_end"
+target = "horizon_client::game::options::Game<'_>::options_mouse"
+kind = "RETURN"
+helper = "src/mixins/options_mouse_end.rs"
+bindings = [
+    { name = "original", ty = "Result<()>", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "anvil_draw_start"
+target = "horizon_client::game::stations::Game<'_>::draw_anvil_name"
+kind = "HEAD"
+helper = "src/mixins/anvil_draw_start.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "batch", ty = "&HudBatch", value = "&*batch" },
+]
+
+[[native.mixin]]
+id = "anvil_draw_end"
+target = "horizon_client::game::stations::Game<'_>::draw_anvil_name"
+kind = "RETURN"
+helper = "src/mixins/anvil_draw_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&mut HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "anvil_name_click"
+target = "horizon_client::game::stations::Game<'_>::anvil_name_click"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/anvil_name_click.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "ox", ty = "f32", value = "ox" },
+    { name = "oy", ty = "f32", value = "oy" },
+]
+
+[[native.mixin]]
+id = "command_block_frame"
+target = "horizon_client::game::command_blocks::Game<'_>::draw_command_block"
+kind = "HEAD"
+helper = "src/mixins/command_block_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "command_block_draw_end"
+target = "horizon_client::game::command_blocks::Game<'_>::draw_command_block"
+kind = "RETURN"
+helper = "src/mixins/command_block_draw_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "command_block_wheel"
+target = "horizon_client::game::command_blocks::Game<'_>::command_block_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/command_block_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "amount", ty = "f32", value = "amount" },
+]
+
+[[native.mixin]]
+id = "command_block_click_start"
+target = "horizon_client::game::command_blocks::Game<'_>::command_block_click"
+kind = "HEAD"
+helper = "src/mixins/command_block_click_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "command_block_click_end"
+target = "horizon_client::game::command_blocks::Game<'_>::command_block_click"
+kind = "RETURN"
+helper = "src/mixins/command_block_click_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "command_block_key_start"
+target = "horizon_client::game::command_blocks::Game<'_>::command_block_key_code"
+kind = "HEAD"
+helper = "src/mixins/command_block_key_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "key", ty = "KeyCode", value = "key" },
+]
+
+[[native.mixin]]
+id = "command_block_key_end"
+target = "horizon_client::game::command_blocks::Game<'_>::command_block_key_code"
+kind = "RETURN"
+helper = "src/mixins/command_block_key_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "debug_options_wheel"
+target = "horizon_client::game::debug_options::Game<'_>::debug_options_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/debug_options_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "delta", ty = "f32", value = "delta" },
+]
+
+[[native.mixin]]
+id = "social_wheel"
+target = "horizon_client::game::social::Game<'_>::social_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/social_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "delta", ty = "f32", value = "delta" },
+]
+
+[[native.mixin]]
+id = "world_options_wheel"
+target = "horizon_client::game::lan_screen::Game<'_>::world_options_scroll"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/world_options_wheel.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "delta", ty = "f32", value = "delta" },
+]
+
+[[native.mixin]]
+id = "block_editor_draw_end"
+target = "horizon_client::game::block_editor::Game<'_>::draw_block_editor"
+kind = "RETURN"
+helper = "src/mixins/block_editor_draw_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "mouse_button_post"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_mouse_button_post"
+kind = "HEAD"
+helper = "src/mixins/mouse_button_post.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "button", ty = "i32", value = "button" },
+    { name = "pressed", ty = "bool", value = "pressed" },
+]

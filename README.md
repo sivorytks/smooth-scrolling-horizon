@@ -1,0 +1,38 @@
+# Smooth Scrolling for Horizon
+
+An unofficial, client-side Rust port of [Smooth Scrolling 3.0.2](https://modrinth.com/mod/smooth-scroll/version/3.0.2) by SmajloSlovakian (Smajslo) for Horizon Rust Edition. The port is licensed under GPL-3.0-only. See the [license](LICENSE), [attribution](NOTICE.md), and [original source](https://github.com/SmajloSlovakian/Minecraft-Smooth-Scrolling).
+
+**Release candidate:** `0.1.0-rc.1` for Minecraft 26.3, Horizon `nightly-2026-11-18-0b14f8a` (`0b14f8acfd97fa2c750e42795249dcc981178ca4`), native API `0.2`. Tested on Windows x64 with Horizon Launcher 0.2.78.
+
+The port animates the hotbar selector, chat history and expiry, command suggestions, Creative inventory, scrollable menu lists, and text fields. It includes configurable wheel speed, touchpad inertia, and an in-game configuration screen.
+
+## Install
+
+1. Select the pinned Horizon Nightly for your profile. Download `smooth_scrolling-0.1.0-rc.1.hmod` and its SHA-256 file from the GitHub release. Compare the digest with `Get-FileHash -Algorithm SHA256 .\smooth_scrolling-0.1.0-rc.1.hmod` in PowerShell.
+2. Put the file in the profile's game directory under `horizon-native-mods/`. Enable Smooth Scrolling in the launcher, or add `mod.smooth_scrolling:true` to `horizon-mods.txt` alongside `options.txt`.
+3. Use the launcher's native build action for the profile, or run the command below and then play that profile. The launcher compiles the source archive using the toolchain and signed SDK for the pinned Nightly.
+
+```powershell
+horizon-launcher native-build --instance PROFILE --version nightly-2026-11-18-0b14f8a
+```
+
+Settings are available under **Options → Mods → Smooth Scrolling → Config**. They are stored in `config/smoothscroll.json` in the game directory. Use **F3+T** to reload edits. The mask debug overlay is off by default.
+
+## Build from source
+
+Run these commands from the repository root with an edition 2024 Rust toolchain and Python 3.11 or newer. The core tests use only the Rust standard library.
+
+```powershell
+cargo test --release --locked --offline
+python scripts/package-source.py target/smooth_scrolling-0.1.0-rc.1.hmod
+```
+
+Install the generated `.hmod` using the steps above. The packager puts `Cargo.native.toml` at the archive root as `Cargo.toml`, alongside `horizon-mod.toml`, `src/`, the license and attribution. Native compilation requires the matching Horizon SDK. See the [Horizon native build guide](https://playhorizon.dev/docs/make-a-mod).
+
+## Verification and limitations
+
+- The release was checked with Rust tests, launcher compilation and installation, and an isolated client run covering chat expiry, Enter submission, chat history, and chat input.
+- Java 3.0.2 comparisons cover selected scenarios. Full visual parity remains unverified. When a reader closes a scrolled-up chat, Horizon resets the history offset immediately while Java animates the reset. Restricted chat and custom overlays have limited verification.
+- Compatibility is verified on the pinned Windows x64 build. Other Horizon revisions and platforms, physical precision-touchpad behaviour, and interactive OS IME composition remain unverified.
+
+See the [changelog](CHANGELOG.md) for the fixes included in this candidate.
