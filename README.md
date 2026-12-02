@@ -1,10 +1,23 @@
 # Smooth Scrolling for Horizon
 
-An unofficial, client-side Rust port of [Smooth Scrolling 3.0.2](https://modrinth.com/mod/smooth-scroll/version/3.0.2) by SmajloSlovakian (Smajslo) for Horizon Rust Edition. The port is licensed under GPL-3.0-only. See the [license](LICENSE), [attribution](NOTICE.md), and [original source](https://github.com/SmajloSlovakian/Minecraft-Smooth-Scrolling).
+An unofficial, client-side Rust port for Horizon Rust Edition. SmajloSlovakian (Smajslo) authored the original [Smooth Scrolling 3.0.2 Java mod](https://modrinth.com/mod/smooth-scroll/version/3.0.2). See the [original source](https://github.com/SmajloSlovakian/Minecraft-Smooth-Scrolling) and [attribution notice](NOTICE.md).
+
+100% AI-written Rust port, developed using OpenAI Codex and Google Antigravity (Gemini), with human direction and testing.
+
+The port is licensed under [GPL-3.0-only](LICENSE). You may use, modify, improve, fork and redistribute it, including commercially, under that license.
 
 **Release candidate:** `0.1.0-rc.1` for Minecraft 26.3, Horizon `nightly-2026-11-18-0b14f8a` (`0b14f8acfd97fa2c750e42795249dcc981178ca4`), native API `0.2`. Tested on Windows x64 with Horizon Launcher 0.2.78.
 
 The port animates the hotbar selector, chat history and expiry, command suggestions, Creative inventory, scrollable menu lists, and text fields. It includes configurable wheel speed, touchpad inertia, and an in-game configuration screen.
+
+## Comparisons
+
+These are existing test captures of Java 3.0.2 and Horizon on the pinned Nightly. They illustrate the hotbar selector and Creative list during motion. The scenes and sampled frames differ.
+
+| Java 3.0.2 | Horizon port |
+| --- | --- |
+| ![Creative inventory on Java](docs/images/creative-java.png) | ![Creative inventory on Horizon](docs/images/creative-horizon.png) |
+| ![Hotbar selector on Java](docs/images/hotbar-java.png) | ![Hotbar selector on Horizon](docs/images/hotbar-horizon.png) |
 
 ## Install
 

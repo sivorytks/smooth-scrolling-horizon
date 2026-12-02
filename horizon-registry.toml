@@ -1,0 +1,12 @@
+name = "Smooth Scrolling for Horizon"
+summary = "Unofficial client-side port for smooth chat, hotbar, Creative inventory, menus and text fields."
+description = """
+An unofficial Rust port of Smooth Scrolling 3.0.2 for Horizon Rust Edition. SmajloSlovakian (Smajslo) authored the original [Java mod](https://github.com/SmajloSlovakian/Minecraft-Smooth-Scrolling).
+
+100% AI-written Rust port, developed using OpenAI Codex and Google Antigravity (Gemini), with human direction and testing.
+
+Smooth chat, hotbar, command suggestions, Creative inventory, supported menus and text fields. Includes configurable speeds, touchpad inertia and in-game settings.
+
+Verified with Minecraft 26.3 on Windows x64, Horizon Nightly `nightly-2026-11-18-0b14f8a` (`0b14f8acfd97fa2c750e42795249dcc981178ca4`) and Launcher 0.2.78. Comparisons cover selected Java 3.0.2 scenarios. Full visual parity remains unverified.
+"""
+license = "GPL-3.0-only"
