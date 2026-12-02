@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-rc.2
+
+- Pin the native package to Horizon Nightly `nightly-2026-11-22-f1bb66f`, Minecraft 26.3.
+- Use Horizon Launcher 0.2.108 to build the native function patch for this Nightly. This compatibility release keeps the RC 1 animation code.
+- Keep RC 1 available for Horizon Nightly `0b14f8a`.
+
+
 ## 0.1.0-rc.1 — 2026-12-02
 
 Candidate for the first public release of the unofficial Rust port of Smooth Scrolling 3.0.2 for Horizon.
