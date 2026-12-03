@@ -58,17 +58,17 @@ impl Action {
             Self::Value(i) => 2 * i,
             Self::Reset(i) => 2 * i + 1,
             Self::Donate => 2 * FIELDS.len(),
-            Self::Save => 2 * FIELDS.len() + 1,
-            Self::Cancel => 2 * FIELDS.len() + 2,
+            Self::Cancel => 2 * FIELDS.len() + 1,
+            Self::Save => 2 * FIELDS.len() + 2,
         }
     }
 
     fn at(index: usize) -> Self {
         let donate = 2 * FIELDS.len();
         if index == donate + 2 {
-            Self::Cancel
-        } else if index == donate + 1 {
             Self::Save
+        } else if index == donate + 1 {
+            Self::Cancel
         } else if index == donate {
             Self::Donate
         } else if index % 2 == 0 {
@@ -122,6 +122,7 @@ struct Draft {
     scroll: f32,
     drag: Option<DragMode>,
     focused: Option<Action>,
+    last_cursor: Option<(f32, f32)>,
     save_failed: bool,
     confirm_donate: bool,
     copied_notice: bool,
@@ -138,6 +139,7 @@ impl Draft {
             scroll: 0.0,
             drag: None,
             focused: None,
+            last_cursor: None,
             save_failed: false,
             confirm_donate: false,
             copied_notice: false,
@@ -275,7 +277,7 @@ impl Layout {
                 w: self.donate_btn.w,
                 h: self.donate_btn.h,
             },
-            Action::Save => {
+            Action::Cancel => {
                 let btn_w = (self.width - GAP) * 0.5;
                 Rect {
                     x: self.left,
@@ -284,7 +286,7 @@ impl Layout {
                     h: BUTTON,
                 }
             }
-            Action::Cancel => {
+            Action::Save => {
                 let btn_w = (self.width - GAP) * 0.5;
                 Rect {
                     x: self.left + btn_w + GAP,
@@ -512,6 +514,13 @@ pub fn draw(game: &Game<'_>, batch: &mut HudBatch) {
 
     with_draft(|draft| {
         draft.scroll = draft.scroll.clamp(0.0, layout.max_scroll());
+        if draft
+            .last_cursor
+            .is_some_and(|prev| (prev.0 - game.cursor.0).abs() > 0.5 || (prev.1 - game.cursor.1).abs() > 0.5)
+        {
+            draft.focused = None;
+        }
+        draft.last_cursor = Some(game.cursor);
         let hovered_action = if draft.confirm_donate {
             None
         } else {
@@ -598,7 +607,7 @@ pub fn draw(game: &Game<'_>, batch: &mut HudBatch) {
         );
 
         let save = save_label(draft.save_failed, lang);
-        for (action, label) in [(Action::Save, save), (Action::Cancel, cancel_label(lang))] {
+        for (action, label) in [(Action::Cancel, cancel_label(lang)), (Action::Save, save)] {
             let r = layout.rect(action, draft.scroll);
             let hl = !draft.confirm_donate
                 && (draft.focused == Some(action) || hovered_action == Some(action));
@@ -609,8 +618,15 @@ pub fn draw(game: &Game<'_>, batch: &mut HudBatch) {
             draw_confirm_modal(batch, atlas, game.cursor, lang, draft.copied_notice, draft.confirm_focus);
         } else {
             // Render explanation tooltip unclipped above everything else.
+            let visible_focus = draft.focused.filter(|&act| {
+                if !act.scrollable() {
+                    return true;
+                }
+                let r = layout.rect(act, draft.scroll);
+                r.y + r.h > TOP && r.y < layout.bottom
+            });
             let tip_action = if draft.drag.is_none() {
-                hovered_action.or(draft.focused)
+                hovered_action.or(visible_focus)
             } else {
                 None
             };
@@ -859,6 +875,7 @@ fn activate_confirm(game: &mut Game<'_>, action: ConfirmAction) -> Result<()> {
                     draft.confirm_donate = false;
                     draft.copied_notice = false;
                     draft.confirm_focus = None;
+                    draft.focused = None;
                 });
             }
         }
@@ -873,6 +890,7 @@ fn activate_confirm(game: &mut Game<'_>, action: ConfirmAction) -> Result<()> {
                 draft.confirm_donate = false;
                 draft.copied_notice = false;
                 draft.confirm_focus = None;
+                draft.focused = None;
             });
         }
     }
@@ -888,6 +906,7 @@ fn activate(game: &mut Game<'_>, action: Action, from_mouse: bool) -> Result<()>
             draft.confirm_donate = true;
             draft.copied_notice = false;
             draft.confirm_focus = Some(ConfirmAction::Cancel);
+            draft.focused = None;
         });
         return game.handle_option_events(vec![Event::ButtonClick]);
     }
@@ -962,6 +981,7 @@ pub fn mouse(game: &mut Game<'_>, pressed: bool, right: bool) -> Result<()> {
                 draft.confirm_donate = false;
                 draft.copied_notice = false;
                 draft.confirm_focus = None;
+                draft.focused = None;
             });
         }
         return Ok(());
@@ -975,6 +995,7 @@ pub fn mouse(game: &mut Game<'_>, pressed: bool, right: bool) -> Result<()> {
         && game.cursor.1 < layout.bottom
     {
         with_draft(|draft| {
+            draft.focused = None;
             draft.drag = Some(DragMode::Scrollbar {
                 last_y: game.cursor.1,
             });
@@ -983,8 +1004,8 @@ pub fn mouse(game: &mut Game<'_>, pressed: bool, right: bool) -> Result<()> {
         return Ok(());
     }
     let action = with_draft(|draft| {
-        draft.focused = layout.at(game.cursor, draft.scroll);
-        draft.focused
+        draft.focused = None;
+        layout.at(game.cursor, draft.scroll)
     });
     action.map_or(Ok(()), |action| activate(game, action, true))
 }
