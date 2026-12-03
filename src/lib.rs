@@ -4,12 +4,14 @@
 #![forbid(unsafe_code)]
 
 pub mod chat;
+pub mod config_ui;
 pub mod creative;
 pub mod entry_list;
 pub mod horizon_chat;
 pub mod horizon_hotbar;
 pub mod horizon_lists;
 pub mod hotbar;
+pub mod setting_controls;
 pub mod settings;
 pub mod suggestions;
 pub mod text_input;

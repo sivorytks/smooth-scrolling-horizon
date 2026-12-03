@@ -14,7 +14,7 @@ def package(project: Path, output: Path) -> str:
     if manifest["version"] != cargo["package"]["version"]:
         raise ValueError("Native Cargo version differs from the mod manifest")
     files = {"Cargo.toml": project / "Cargo.native.toml"}
-    for name in ("horizon-mod.toml", "LICENSE", "NOTICE.md"):
+    for name in ("horizon-mod.toml", "LICENSE", "NOTICE.md", "icon.png"):
         files[name] = project / name
     for path in (project / "src").rglob("*.rs"):
         files[path.relative_to(project).as_posix()] = path

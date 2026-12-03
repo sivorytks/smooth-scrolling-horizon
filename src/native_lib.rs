@@ -6,12 +6,12 @@
 #[path = "lib.rs"]
 mod core_logic;
 
-pub use core_logic::{chat, creative, entry_list, horizon_chat, horizon_hotbar, horizon_lists, hotbar, settings, suggestions, text_input, touchpad};
+pub use core_logic::{chat, config_ui, creative, entry_list, horizon_chat, horizon_hotbar, horizon_lists, hotbar, setting_controls, settings, suggestions, text_input, touchpad};
 use core_logic::frame_retention;
 #[cfg(test)]
 use core_logic::retention_per_tick;
 
-pub mod setting_controls;
+pub const ICON_PNG: &[u8] = include_bytes!("../icon.png");
 
 #[derive(Default)]
 struct SmoothScrolling;
