@@ -1,4 +1,4 @@
-# Universal Smooth Scrolling — UI Coverage Matrix (`0.1.0`)
+# Universal Smooth Scrolling — UI Coverage Matrix (`0.1.0-alpha`)
 
 Target revision: Horizon `nightly-2026-11-22-f1bb66f` (`f1bb66f353cf67f2aa4665293fc75c8d91186fc7`, Minecraft 26.3, Windows x64, native API `0.2`).
 

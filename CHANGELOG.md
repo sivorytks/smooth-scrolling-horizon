@@ -1,24 +1,11 @@
 # Changelog
 
-## 0.1.0 — 2026-12-04
+## 0.1.0-alpha — 2026-12-04
 
-First stable release of Smooth Scrolling for Horizon, extending Smooth Scrolling 3.0.2 with Universal Smooth Scrolling across Horizon's exclusive settings, native menus, remaining vanilla screens, and compatible third-party mod screens.
-
-- **Universal Scrolling Engine (`smooth_scrolling_core::universal_scroll`)**:
-  - Added a reusable, frame-rate-independent `UniversalMotion` and zero-allocation fixed-capacity `UniversalScrollPool<24>` reusing Smooth Scrolling 3.0.2's exponential easing (`frame_retention`).
-  - Supports independent per-container animation states, dual panels, nested scrollable areas, 2D (horizontal + vertical) panning, normalized (`0..1`) scrollers, rapid direction reversal, dynamic list clamping without overshoot, instant scrollbar drag cancellation, and precision touchpad bypass (zero double-smoothing).
-- **Horizon-Exclusive UI Coverage**:
-  - Added smooth scrolling to all 7 `settings_shell::Shell<S>` screens: **Graphics** (General, Quality, Performance, Advanced Graphics, HDR, presets, search results), **Controller Settings & Bindings**, **Radial Menu & Action Picker**, **Shader Packs & individual pack settings**, **Horizon Extras**, and **Resource Pack Options / Polytone**.
-  - Added dual-panel independent smooth scrolling to **Installed Mods** (left list + right details panel), **Online Pack Browser**, **Replay Studio** browser, **Horizon Settings Hub**, **PvP & HUD**, **Music Settings**, **AI Agent**, **Mod Browser**, **Mod Project**, **Smooth Scrolling's own Config UI**, and third-party mod settings pages (`Page::NativeMod`, `Page::Added`).
-  - Enabled smooth **controller right-stick** (`pad_stick_scroll`) and **keyboard/focus auto-scroll** across Horizon and vanilla menus.
-- **Extended Vanilla Coverage**:
-  - Added smooth scrolling to **Game Rules** (Create World & In-World), **Superflat** (Layers & Presets), **Single-Biome (Buffet)**, **Missing Mods**, **Realms** (main + sub-screens), **Debug Options (F3+F6)**, **Social Interactions**, **World Options / LAN**, **Statistics** (wheel + keyboard), **Advancements** (2D X+Y panning), **Server Links**, **Server Dialogs** (outer body + nested `MultiLineEdit`), **Code of Conduct**, **Loom**, **Stonecutter**, and remaining `OptionsUi` pages (`Main`, `Video`, `Online`, `Credits`).
-  - Explicitly excluded non-scroll wheel bindings (`HudEditor` scaling, Ctrl+Wheel GUI scale, hovered sliders/cycle buttons).
-- **Extended Configuration & Bilingual UI**:
-  - Added the **Universal Smooth Scrolling** (`Универсальная плавная прокрутка`) category with 9 localized EN/RU controls (Master toggle, Horizon Graphics, Controller Menus, Shader Settings, Horizon Extras, Mod Interfaces, Controller Scrolling, Universal Smoothness, Animation Speed), bringing the Config UI to 33 controls across 8 categories while preserving `Format 2.7` backward compatibility and the existing DonationAlerts support card.
-- **Verification & Documentation**:
-  - Added `SCROLL_COVERAGE.md` with full interface classification and live `horizon-ctl bench` CPU/GPU/frame-time results showing zero measurable overhead (`60.01 fps`, CPU `2.72 ms` vs `2.88 ms` baseline).
-  - Passed `81/81` Rust tests (`79` unit + `2` integration, `0` warnings), `cargo-horizon-mod check --json`, native build `native-f1bb66f-d62c5c832739`, and live EN (`1280×720`, `2×`) & RU (`960×540`, `3×`) gameplay verification.
+- Extended smooth scrolling to Horizon settings, mod pages, and more vanilla menus, including two-axis movement in Advancements.
+- Added right-stick scrolling, smooth keyboard focus movement, and a bilingual settings section with per-group toggles, speed, and smoothness.
+- Kept scrollbar dragging and touchpad gestures immediate and preserved existing configuration files.
+- See the [screen coverage list](SCROLL_COVERAGE.md) for examples and limits.
 
 ## 0.1.0-rc.3 — 2026-12-03
 
