@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha — 2026-12-04
+## 0.1.0 — 2026-12-04
 
 - Extended smooth scrolling to Horizon settings, mod pages, and more vanilla menus, including two-axis movement in Advancements.
 - Added right-stick scrolling, smooth keyboard focus movement, and a bilingual settings section with per-group toggles, speed, and smoothness.
