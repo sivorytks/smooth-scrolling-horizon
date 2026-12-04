@@ -10,14 +10,15 @@ The port is licensed under [GPL-3.0-only](LICENSE). You may use, modify, improve
 
 The port animates the hotbar selector, chat history and expiry, command suggestions, Creative inventory, scrollable menu lists, and text fields. It includes configurable wheel speed, touchpad inertia, and an in-game configuration screen.
 
-## Comparisons
+## In-game demos
 
-These are existing test captures of Java 3.0.2 and Horizon on the pinned Nightly. They illustrate the hotbar selector and Creative list during motion. The scenes and sampled frames differ.
+### Creative inventory scrolling
 
-| Java 3.0.2 | Horizon port |
-| --- | --- |
-| ![Creative inventory on Java](docs/images/creative-java.png) | ![Creative inventory on Horizon](docs/images/creative-horizon.png) |
-| ![Hotbar selector on Java](docs/images/hotbar-java.png) | ![Hotbar selector on Horizon](docs/images/hotbar-horizon.png) |
+![Smooth scrolling through the Creative inventory in Horizon](docs/images/creative-scrolling.gif)
+
+### Hotbar selection
+
+![The hotbar selector slides between slots in Horizon](docs/images/hotbar-selection.gif)
 
 ## Install
 
