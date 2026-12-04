@@ -16,6 +16,7 @@ pub mod settings;
 pub mod suggestions;
 pub mod text_input;
 pub mod touchpad;
+pub mod universal_scroll;
 
 pub(crate) fn retention_per_tick(smoothness_percent: f32) -> f64 {
     f64::from(smoothness_percent / 100.0)

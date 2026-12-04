@@ -44,6 +44,8 @@ pub fn group_label(group: &str, lang: Lang) -> &'static str {
         ("Text Input Field", Lang::Ru) => "Поле ввода текста",
         ("Touchpad", Lang::En) => "Touchpad",
         ("Touchpad", Lang::Ru) => "Тачпад",
+        ("Universal", Lang::En) => "Universal Smooth Scrolling",
+        ("Universal", Lang::Ru) => "Универсальная плавная прокрутка",
         ("Misc", Lang::En) => "Misc",
         ("Misc", Lang::Ru) => "Разное",
         _ => "",
@@ -103,6 +105,25 @@ pub fn field_label(key: &str, lang: Lang) -> &'static str {
         ("touchpad_time_threshold_seconds", Lang::Ru) => "Порог времени тачпада",
         ("touchpad_expect_merged", Lang::En) => "Expect Merged Scroll Values",
         ("touchpad_expect_merged", Lang::Ru) => "Слитые события прокрутки",
+
+        ("universal_enabled", Lang::En) => "Universal Smooth Scrolling",
+        ("universal_enabled", Lang::Ru) => "Универсальная прокрутка",
+        ("universal_graphics", Lang::En) => "Horizon Graphics",
+        ("universal_graphics", Lang::Ru) => "Графика Horizon",
+        ("universal_controller", Lang::En) => "Controller Menus",
+        ("universal_controller", Lang::Ru) => "Меню контроллера",
+        ("universal_shaders", Lang::En) => "Shader Settings",
+        ("universal_shaders", Lang::Ru) => "Настройки шейдеров",
+        ("universal_extras", Lang::En) => "Horizon Extras",
+        ("universal_extras", Lang::Ru) => "Дополнения Horizon",
+        ("universal_mods", Lang::En) => "Mod Interfaces",
+        ("universal_mods", Lang::Ru) => "Интерфейсы модов",
+        ("universal_controller_input", Lang::En) => "Controller Scrolling",
+        ("universal_controller_input", Lang::Ru) => "Прокрутка контроллером",
+        ("universal_smoothness_percent", Lang::En) => "Universal Smoothness",
+        ("universal_smoothness_percent", Lang::Ru) => "Плавность универсальной",
+        ("universal_speed_percent", Lang::En) => "Animation Speed",
+        ("universal_speed_percent", Lang::Ru) => "Скорость прокрутки",
 
         ("mask_debug", Lang::En) => "Enable mask debug",
         ("mask_debug", Lang::Ru) => "Отладка маски",
@@ -209,6 +230,43 @@ pub fn field_tooltip(key: &str, lang: Lang) -> &'static str {
             "Handles merged rapid mouse-wheel deltas on Windows. Makes mouse/touchpad detection less strict.",
         ("touchpad_expect_merged", Lang::Ru) =>
             "Учитывает объединение быстрых щелчков колеса в Windows (послабляет разделение мыши и тачпада).",
+
+        ("universal_enabled", Lang::En) =>
+            "Master toggle for Universal Smooth Scrolling across Horizon settings, native menus, vanilla screens, and compatible mod lists.",
+        ("universal_enabled", Lang::Ru) =>
+            "Главный переключатель универсальной плавной прокрутки во всех меню Horizon, ванильных экранах и совместимых модах.",
+        ("universal_graphics", Lang::En) =>
+            "Smooth scrolling in Horizon Graphics (General, Quality, Performance, Advanced Graphics, HDR, presets, and search results).",
+        ("universal_graphics", Lang::Ru) =>
+            "Плавная прокрутка в настройках графики Horizon (Общие, Качество, Производительность, Расширенные, HDR и поиск).",
+        ("universal_controller", Lang::En) =>
+            "Smooth scrolling in Controller Settings, Controller Bindings, Radial Menu pages, and radial action pickers.",
+        ("universal_controller", Lang::Ru) =>
+            "Плавная прокрутка в настройках контроллера, привязках кнопок, радиальном меню и выборе действий.",
+        ("universal_shaders", Lang::En) =>
+            "Smooth scrolling in the Shader Packs list and individual shader pack option sub-screens.",
+        ("universal_shaders", Lang::Ru) =>
+            "Плавная прокрутка в списке шейдерпаков и внутренних настройках выбранного шейдерпака.",
+        ("universal_extras", Lang::En) =>
+            "Smooth scrolling in Horizon Extras, PvP & HUD, Music Settings, AI Agent, Replay Studio, Resource Pack Options, and Online Pack Browser.",
+        ("universal_extras", Lang::Ru) =>
+            "Плавная прокрутка в Дополнениях Horizon, PvP и HUD, Музыке, ИИ-агенте, Replay Studio, опциях ресурс-паков и браузере паков.",
+        ("universal_mods", Lang::En) =>
+            "Smooth scrolling in Installed Mods (list and details panel), Mod Browser, Mod Project, Smooth Scrolling settings, and third-party mod screens.",
+        ("universal_mods", Lang::Ru) =>
+            "Плавная прокрутка в списке установленных модов (список и описание), браузере модов и экранах сторонних модов.",
+        ("universal_controller_input", Lang::En) =>
+            "Smooth scrolling driven by controller right-stick input and automatic focus scrolling during gamepad navigation.",
+        ("universal_controller_input", Lang::Ru) =>
+            "Плавная прокрутка правым стиком контроллера и при автоматическом следовании фокуса в меню.",
+        ("universal_smoothness_percent", Lang::En) =>
+            "Damping for universal scrollable screens. Auto inherits Entry List Smoothness (default 50%).",
+        ("universal_smoothness_percent", Lang::Ru) =>
+            "Плавность универсальной прокрутки. Авто наследует плавность списка записей (по умолчанию 50%).",
+        ("universal_speed_percent", Lang::En) =>
+            "Scales wheel scroll distance on universal screens (100% keeps each screen's native step; Auto equals 100%).",
+        ("universal_speed_percent", Lang::Ru) =>
+            "Множитель шага прокрутки колесом на универсальных экранах (100% — стандартный шаг; Авто = 100%).",
 
         ("mask_debug", Lang::En) =>
             "Draws translucent debug overlays showing active Smooth Scrolling scissor masks.",
@@ -346,6 +404,24 @@ pub fn format_value(field: &Field, raw: &str, lang: Lang) -> String {
                 } else {
                     format!("{number:.1}%")
                 }
+            } else if field.key == "universal_smoothness_percent" {
+                if number == 0.0 {
+                    match lang {
+                        Lang::En => "Auto".to_string(),
+                        Lang::Ru => "Авто".to_string(),
+                    }
+                } else {
+                    format!("{number:.1}%")
+                }
+            } else if field.key == "universal_speed_percent" {
+                if number == 0.0 {
+                    match lang {
+                        Lang::En => "Auto".to_string(),
+                        Lang::Ru => "Авто".to_string(),
+                    }
+                } else {
+                    format!("{number:.0}%")
+                }
             } else if field.key.ends_with("_smoothness_percent") {
                 if number == 0.0 {
                     match lang {
@@ -451,7 +527,7 @@ mod tests {
                 assert!(text.contains(':'), "{text}");
             }
         }
-        assert_eq!(groups.len(), 7);
+        assert_eq!(groups.len(), 8);
         for group in groups {
             assert!(!group_label(group, Lang::En).is_empty(), "{group}");
             assert!(!group_label(group, Lang::Ru).is_empty(), "{group}");
@@ -467,6 +543,10 @@ mod tests {
         assert_eq!(format_value(find("touchpad_deceleration_percent"), "100", Lang::Ru), "Затухание инерции: Без замедления");
         assert_eq!(format_value(find("touchpad_time_threshold_seconds"), "0.02", Lang::Ru), "Порог времени тачпада: 0.02 с");
         assert_eq!(format_value(find("hotbar_rollover"), "true", Lang::Ru), "Циклическая прокрутка: ВКЛ");
+        assert_eq!(format_value(find("universal_smoothness_percent"), "0", Lang::En), "Universal Smoothness: Auto");
+        assert_eq!(format_value(find("universal_smoothness_percent"), "0", Lang::Ru), "Плавность универсальной: Авто");
+        assert_eq!(format_value(find("universal_speed_percent"), "100", Lang::En), "Animation Speed: 100%");
+        assert_eq!(format_value(find("universal_speed_percent"), "0", Lang::Ru), "Скорость прокрутки: Авто");
 
         let wrapped = wrap_tooltip(support_subtitle(Lang::Ru), 28);
         assert!(wrapped.len() >= 2);

@@ -1,7 +1,7 @@
 id = "smooth_scrolling"
 name = "Smooth Scrolling"
-version = "0.1.0-rc.3"
-description = "Unofficial Rust port of Smooth Scrolling 3.0.2 by SmajloSlovakian (Smajslo). Smooths hotbar, chat, suggestions, Creative inventory, menus, and text fields."
+version = "0.1.0"
+description = "Unofficial Rust port of Smooth Scrolling 3.0.2 by SmajloSlovakian (Smajslo), extended with Universal Smooth Scrolling for Horizon settings, menus, vanilla screens, and compatible mods."
 authors = ["sivorytks"]
 license = "GPL-3.0-only"
 credits = "Original Smooth Scrolling 3.0.2 mod by SmajloSlovakian (Smajslo)"
@@ -777,4 +777,280 @@ bindings = [
     { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
     { name = "button", ty = "i32", value = "button" },
     { name = "pressed", ty = "bool", value = "pressed" },
+]
+
+[[native.module]]
+id = "universal_scroll"
+file = "crates/horizon-client/src/game.rs"
+name = "smooth_universal"
+source = "src/universal_native.rs"
+
+[[native.module]]
+id = "smooth_coc"
+file = "crates/horizon-client/src/game/interface/code_of_conduct.rs"
+name = "smooth_coc"
+source = "src/code_of_conduct_native.rs"
+
+[[native.mixin]]
+id = "options_key_end"
+target = "horizon_client::game::options::Game<'_>::options_key"
+kind = "RETURN"
+helper = "src/mixins/options_key_end.rs"
+bindings = [
+    { name = "original", ty = "Result<()>", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "debug_options_frame"
+target = "horizon_client::game::debug_options::Game<'_>::draw_debug_options"
+kind = "HEAD"
+helper = "src/mixins/debug_options_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "debug_options_wheel_end"
+target = "horizon_client::game::debug_options::Game<'_>::debug_options_scroll"
+kind = "RETURN"
+helper = "src/mixins/debug_options_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "social_frame"
+target = "horizon_client::game::social::Game<'_>::draw_social_screen"
+kind = "HEAD"
+helper = "src/mixins/social_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "social_wheel_end"
+target = "horizon_client::game::social::Game<'_>::social_scroll"
+kind = "RETURN"
+helper = "src/mixins/social_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "world_options_frame"
+target = "horizon_client::game::lan_screen::Game<'_>::draw_world_options"
+kind = "HEAD"
+helper = "src/mixins/world_options_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "world_options_wheel_end"
+target = "horizon_client::game::lan_screen::Game<'_>::world_options_scroll"
+kind = "RETURN"
+helper = "src/mixins/world_options_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "stats_frame"
+target = "horizon_client::game::stats_screen::Game<'_>::draw_stats"
+kind = "HEAD"
+helper = "src/mixins/stats_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "stats_wheel_start"
+target = "horizon_client::game::stats_screen::Game<'_>::stats_scroll"
+kind = "HEAD"
+helper = "src/mixins/stats_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "stats_wheel_end"
+target = "horizon_client::game::stats_screen::Game<'_>::stats_scroll"
+kind = "RETURN"
+helper = "src/mixins/stats_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "stats_key_start"
+target = "horizon_client::game::stats_screen::Game<'_>::stats_key"
+kind = "HEAD"
+helper = "src/mixins/stats_key_start.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "stats_key_end"
+target = "horizon_client::game::stats_screen::Game<'_>::stats_key"
+kind = "RETURN"
+helper = "src/mixins/stats_key_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "advancements_frame"
+target = "horizon_client::game::advancements_screen::Game<'_>::draw_advancements"
+kind = "HEAD"
+helper = "src/mixins/advancements_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "advancements_wheel_start"
+target = "horizon_client::game::advancements_screen::Game<'_>::advancements_scroll"
+kind = "HEAD"
+helper = "src/mixins/advancements_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "advancements_wheel_end"
+target = "horizon_client::game::advancements_screen::Game<'_>::advancements_scroll"
+kind = "RETURN"
+helper = "src/mixins/advancements_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "server_links_frame"
+target = "horizon_client::game::server_links::Game<'_>::draw_server_links"
+kind = "HEAD"
+helper = "src/mixins/server_links_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "server_links_wheel_start"
+target = "horizon_client::game::server_links::Game<'_>::server_links_scroll"
+kind = "HEAD"
+helper = "src/mixins/server_links_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "server_links_wheel_end"
+target = "horizon_client::game::server_links::Game<'_>::server_links_scroll"
+kind = "RETURN"
+helper = "src/mixins/server_links_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "dialog_frame"
+target = "horizon_client::game::dialogs::Game<'_>::draw_dialog"
+kind = "HEAD"
+helper = "src/mixins/dialog_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "dialog_wheel_start"
+target = "horizon_client::game::dialogs::Game<'_>::dialog_scroll"
+kind = "HEAD"
+helper = "src/mixins/dialog_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "dialog_wheel_end"
+target = "horizon_client::game::dialogs::Game<'_>::dialog_scroll"
+kind = "RETURN"
+helper = "src/mixins/dialog_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "code_of_conduct_wheel_start"
+target = "horizon_client::game::code_of_conduct::Game<'_>::code_of_conduct_scroll"
+kind = "HEAD"
+helper = "src/mixins/code_of_conduct_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "code_of_conduct_wheel_end"
+target = "horizon_client::game::code_of_conduct::Game<'_>::code_of_conduct_scroll"
+kind = "RETURN"
+helper = "src/mixins/code_of_conduct_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "station_frame"
+target = "horizon_client::game::stations::draw::Game<'_>::draw_station"
+kind = "HEAD"
+helper = "src/mixins/station_frame.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "loom_wheel_start"
+target = "horizon_client::game::loom::Game<'_>::loom_scroll"
+kind = "HEAD"
+helper = "src/mixins/loom_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "loom_wheel_end"
+target = "horizon_client::game::loom::Game<'_>::loom_scroll"
+kind = "RETURN"
+helper = "src/mixins/loom_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "station_wheel_start"
+target = "horizon_client::game::stations::Game<'_>::station_scroll"
+kind = "HEAD"
+helper = "src/mixins/station_wheel_start.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "station_wheel_end"
+target = "horizon_client::game::stations::Game<'_>::station_scroll"
+kind = "RETURN"
+helper = "src/mixins/station_wheel_end.rs"
+bindings = [
+    { name = "original", ty = "()", value = "$value" },
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
 ]

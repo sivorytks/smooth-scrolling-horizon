@@ -18,8 +18,10 @@ use smooth_scrolling_core::{
     },
     setting_controls::{Control, FIELDS},
     settings::{self, Settings},
+    touchpad,
+    universal_scroll::{ScrollDomain, UniversalMotion},
 };
-use std::{cell::RefCell, sync::Arc};
+use std::{cell::RefCell, sync::Arc, time::Instant};
 use winit::keyboard::KeyCode;
 
 const ICON_SLOT_SPRITE: &str = "horizon/pack-icon63";
@@ -120,6 +122,7 @@ struct Draft {
     baseline: Vec<String>,
     values: Vec<String>,
     scroll: f32,
+    motion: UniversalMotion,
     drag: Option<DragMode>,
     focused: Option<Action>,
     last_cursor: Option<(f32, f32)>,
@@ -133,10 +136,13 @@ impl Draft {
     fn new() -> Self {
         let config = settings::current();
         let values: Vec<_> = FIELDS.iter().map(|field| field.raw(config)).collect();
+        let mut motion = UniversalMotion::default();
+        motion.sync(0.0);
         Self {
             baseline: values.clone(),
             values,
             scroll: 0.0,
+            motion,
             drag: None,
             focused: None,
             last_cursor: None,
@@ -145,6 +151,29 @@ impl Draft {
             copied_notice: false,
             confirm_focus: None,
         }
+    }
+
+    fn sync_scroll(&mut self, value: f32) {
+        self.scroll = value;
+        self.motion.sync(f64::from(value));
+    }
+
+    fn jump_scroll(&mut self, target: f32, max: f32) {
+        let config = settings::current();
+        let smoothness = if config.universal.domain_enabled(ScrollDomain::Mods) {
+            config.universal.effective_smoothness(config.entry_list.smoothness_percent)
+        } else {
+            0.0
+        };
+        let next = self.motion.accept_jump(
+            f64::from(self.scroll),
+            f64::from(target),
+            0.0,
+            f64::from(max),
+            true,
+            smoothness,
+        );
+        self.scroll = next as f32;
     }
 
     fn set_range(&mut self, i: usize, value: f64) {
@@ -314,11 +343,12 @@ impl Layout {
             Action::Donate => (self.card.y, self.card.h),
             Action::Save | Action::Cancel => return,
         };
-        draft.scroll = draft
-            .scroll
+        let max = self.max_scroll();
+        let target = (draft.motion.target() as f32)
             .max(y + h + 4.0 - self.bottom)
             .min(y - TOP - 4.0)
-            .clamp(0.0, self.max_scroll());
+            .clamp(0.0, max);
+        draft.jump_scroll(target, max);
     }
 }
 
@@ -513,7 +543,24 @@ pub fn draw(game: &Game<'_>, batch: &mut HudBatch) {
     draw_header(batch, atlas, screen_title(lang), &layout);
 
     with_draft(|draft| {
-        draft.scroll = draft.scroll.clamp(0.0, layout.max_scroll());
+        let max = layout.max_scroll();
+        let held = matches!(draft.drag, Some(DragMode::Scrollbar { .. }));
+        let config = settings::current();
+        let smoothness = if config.universal.domain_enabled(ScrollDomain::Mods) {
+            config.universal.effective_smoothness(config.entry_list.smoothness_percent)
+        } else {
+            0.0
+        };
+        let next = draft.motion.frame(
+            f64::from(draft.scroll.clamp(0.0, max)),
+            0.0,
+            f64::from(max),
+            held,
+            true,
+            smoothness,
+            Instant::now(),
+        );
+        draft.scroll = (next as f32).clamp(0.0, max);
         if draft
             .last_cursor
             .is_some_and(|prev| (prev.0 - game.cursor.0).abs() > 0.5 || (prev.1 - game.cursor.1).abs() > 0.5)
@@ -1027,14 +1074,15 @@ pub fn drag(game: &Game<'_>) {
                     return;
                 }
                 if game.cursor.1 < TOP {
-                    draft.scroll = 0.0;
+                    draft.sync_scroll(0.0);
                 } else if game.cursor.1 > layout.bottom {
-                    draft.scroll = max;
+                    draft.sync_scroll(max);
                 } else {
                     let h = layout.bottom - TOP;
                     let bar = (h * h / layout.content_height).trunc().clamp(32.0, (h - 8.0).max(1.0));
                     let span = (h - bar).max(1.0);
-                    draft.scroll = (draft.scroll + (game.cursor.1 - last_y) * (max / span)).clamp(0.0, max);
+                    let next = (draft.scroll + (game.cursor.1 - last_y) * (max / span)).clamp(0.0, max);
+                    draft.sync_scroll(next);
                 }
                 draft.drag = Some(DragMode::Scrollbar {
                     last_y: game.cursor.1,
@@ -1049,11 +1097,50 @@ pub fn scroll(game: &Game<'_>, amount: f32) {
     if amount.is_finite() {
         let lang = Lang::from_code(&game.settings.language);
         let layout = Layout::new(game.gui_size(), lang);
+        let is_controller = game.pad_stick_scroll();
+        let is_touchpad = !is_controller && touchpad::event_is_touchpad();
         with_draft(|draft| {
-            if draft.confirm_donate {
+            if draft.confirm_donate || matches!(draft.drag, Some(DragMode::Scrollbar { .. })) {
                 return;
             }
-            draft.scroll = (draft.scroll - amount * ROW).clamp(0.0, layout.max_scroll());
+            let max = layout.max_scroll();
+            if max <= 0.0 {
+                return;
+            }
+            let config = settings::current();
+            let allows = config.universal.allows(ScrollDomain::Mods, is_controller);
+            let smoothness = if allows {
+                config.universal.effective_smoothness(config.entry_list.smoothness_percent)
+            } else {
+                0.0
+            };
+            let speed_mult = if is_controller || is_touchpad {
+                1.0
+            } else {
+                config.universal.speed_multiplier()
+            };
+            let previous = f64::from(draft.scroll.clamp(0.0, max));
+            let working = if smoothness > 0.0 {
+                draft.motion.working_offset(previous, 0.0, f64::from(max), true)
+            } else {
+                previous
+            };
+            let accepted = (working - f64::from(amount * ROW)).clamp(0.0, f64::from(max));
+            let (next, scrolled) = draft.motion.accept_target(
+                previous,
+                working,
+                accepted,
+                0.0,
+                f64::from(max),
+                true,
+                is_touchpad,
+                smoothness,
+                speed_mult,
+            );
+            draft.scroll = (next as f32).clamp(0.0, max);
+            if scrolled && !is_controller {
+                touchpad::set_wheel_accepted(true);
+            }
         });
     }
 }
@@ -1121,9 +1208,15 @@ pub fn key(game: &mut Game<'_>, key: KeyCode) -> Result<()> {
                 draft.set_range(i, value + if key == KeyCode::ArrowRight { step } else { -step });
             }
         }
-        KeyCode::PageUp => draft.scroll = (draft.scroll - layout.bottom + TOP).max(0.0),
+        KeyCode::PageUp => {
+            let max = layout.max_scroll();
+            let target = ((draft.motion.target() as f32) - layout.bottom + TOP).clamp(0.0, max);
+            draft.jump_scroll(target, max);
+        }
         KeyCode::PageDown => {
-            draft.scroll = (draft.scroll + layout.bottom - TOP).min(layout.max_scroll());
+            let max = layout.max_scroll();
+            let target = ((draft.motion.target() as f32) + layout.bottom - TOP).clamp(0.0, max);
+            draft.jump_scroll(target, max);
         }
         _ => {}
     });

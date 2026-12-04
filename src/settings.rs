@@ -2,7 +2,7 @@
 //! Settings schema shared with Smooth Scrolling's `smoothscroll.json`.
 use crate::{chat::ChatSettings, creative::CreativeSettings, entry_list::EntryListSettings,
     hotbar::HotbarSettings, suggestions::SuggestionSettings, text_input::TextInputSettings,
-    touchpad::TouchpadSettings};
+    touchpad::TouchpadSettings, universal_scroll::UniversalSettings};
 use std::cell::Cell;
 
 pub const FORMAT: f32 = 2.7;
@@ -17,6 +17,7 @@ pub struct Settings {
     pub entry_list: EntryListSettings,
     pub text_input: TextInputSettings,
     pub touchpad: TouchpadSettings,
+    pub universal: UniversalSettings,
     pub mask_debug: bool,
 }
 
@@ -98,6 +99,15 @@ impl Settings {
         out.touchpad.wheel_threshold = read("Touchpad", "Touchpad Threshold", out.touchpad.wheel_threshold, 5.0);
         out.touchpad.time_threshold_seconds = read("Touchpad", "Touchpad Time Threshold", out.touchpad.time_threshold_seconds, 0.25);
         out.touchpad.expect_merged = flag("Touchpad", "Expect Merged Scroll Values", out.touchpad.expect_merged);
+        out.universal.enabled = flag("Universal", "Enabled", out.universal.enabled);
+        out.universal.graphics = flag("Universal", "Horizon Graphics", out.universal.graphics);
+        out.universal.controller = flag("Universal", "Controller Menus", out.universal.controller);
+        out.universal.shaders = flag("Universal", "Shader Settings", out.universal.shaders);
+        out.universal.extras = flag("Universal", "Horizon Extras", out.universal.extras);
+        out.universal.mods = flag("Universal", "Mod Interfaces", out.universal.mods);
+        out.universal.controller_input = flag("Universal", "Controller Scrolling", out.universal.controller_input);
+        out.universal.smoothness_percent = read("Universal", "Smoothness", out.universal.smoothness_percent, 100.0);
+        out.universal.speed_percent = read("Universal", "Animation Speed", out.universal.speed_percent, 300.0);
         out.mask_debug = flag("Misc", "Enable mask debug", false);
         Ok(out)
     }
@@ -133,5 +143,26 @@ mod tests {
         assert_eq!(config.hotbar.smoothness_percent, 20.0);
         assert!(!config.hotbar.rollover);
         assert_eq!(config.creative.pixels_per_notch, 100.0);
+        assert_eq!(config.universal, UniversalSettings::default());
+    }
+
+    #[test]
+    fn universal_group_parses_and_clamps_preserving_format_2_7_compatibility() {
+        let config = Settings::from_values(|group, key| match (group, key) {
+            ("", "Format") => Some(2.7),
+            ("Universal", "Smoothness") => Some(65.0),
+            ("Universal", "Animation Speed") => Some(450.0),
+            _ => None,
+        }, |group, key| match (group, key) {
+            ("Universal", "Horizon Graphics") => Some(false),
+            ("Universal", "Controller Scrolling") => Some(false),
+            _ => None,
+        }).unwrap();
+        assert!(config.universal.enabled);
+        assert!(!config.universal.graphics);
+        assert!(config.universal.shaders);
+        assert!(!config.universal.controller_input);
+        assert_eq!(config.universal.smoothness_percent, 65.0);
+        assert_eq!(config.universal.speed_percent, 300.0);
     }
 }

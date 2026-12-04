@@ -202,7 +202,17 @@ pub fn classic_frame(options: &mut OptionsUi, size: (f32, f32)) {
 }
 
 pub fn classic_start(game: &mut super::Game<'_>, amount: f32) {
-    if game.pad_stick_scroll() || game.settings.extras.wheel_cycles_settings || !amount.is_finite() { return }
+    let is_controller = game.pad_stick_scroll();
+    if is_controller
+        && !smooth_scrolling_core::settings::current()
+            .universal
+            .allows(smooth_scrolling_core::universal_scroll::ScrollDomain::Vanilla, true)
+    {
+        return;
+    }
+    if (!is_controller && game.settings.extras.wheel_cycles_settings) || !amount.is_finite() {
+        return;
+    }
     let size = game.gui_size();
     let options = &mut game.ui.options;
     if !classic(options) || options.scrollbar_drag_y.is_some() { return }
@@ -212,12 +222,14 @@ pub fn classic_start(game: &mut super::Game<'_>, amount: f32) {
         state.finish_initial_layout(options);
         let current = f64::from(options.scroll);
         let working = state.list.working_offset(owner, current, f64::from(f32::MAX));
-        state.before = Some((current, working, amount, smooth_scrolling_core::touchpad::event_is_touchpad()));
+        let is_touchpad = !is_controller && smooth_scrolling_core::touchpad::event_is_touchpad();
+        state.before = Some((current, working, amount, is_touchpad));
         classic_set(options, working);
     });
 }
 
 pub fn classic_end(game: &mut super::Game<'_>) {
+    let is_controller = game.pad_stick_scroll();
     OPTIONS_LIST.with_borrow_mut(|state| {
         let Some((previous, working, amount, touchpad)) = state.before.take() else { return };
         let Some((owner, page, size)) = state.key else { return };
@@ -225,7 +237,7 @@ pub fn classic_end(game: &mut super::Game<'_>) {
         if options.page() != page { return }
         if f64::from(options.scroll) == working { classic_set(options, previous); return }
         let speed = smooth_scrolling_core::settings::current().entry_list.pixels_per_notch;
-        if speed != 0.0 {
+        if !is_controller && speed != 0.0 {
             // Let the existing layout compute its exact bounds at the configured distance.
             options.scroll = working as f32;
             options.scroll(&game.settings, size, amount * speed as f32 / 18.0);

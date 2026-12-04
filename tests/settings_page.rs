@@ -21,7 +21,7 @@ fn defaults_and_slider_units_are_valid_for_every_registered_control() {
             assert!((raw / units - read(settings)).abs() < 1e-6, "{}", field.key);
         }
     }
-    assert_eq!(keys.len(), 24);
+    assert_eq!(keys.len(), 33);
 }
 
 #[test]
