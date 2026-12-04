@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0-rc.3 — 2026-12-03
+
+- Completed the graphical in-game settings screen (**Options → Mods → Smooth Scrolling → Config**) supporting all 24 implemented port settings grouped across 7 categories, native sliders and toggles, localized tooltips, individual Reset buttons, Save/Exit without saving, mouse/keyboard/scrollbar navigation, and responsive GUI scaling (`1×`–`4×`).
+- Added full English (`en_us`) and Russian (`ru_ru`) localization for the configuration UI and support confirmation dialog.
+- Bundled the mod icon (`icon.png`, `512×512`) in `.hmod` packages, injected it into Horizon's in-game **Options → Mods** list and details panel (`mod_icon_info` return hook), and displayed it in the configuration screen header.
+- Added a compact, voluntary developer support card for DonationAlerts (`https://www.donationalerts.com/r/sivorytks`) with a two-step confirmation dialog (system browser via Horizon's `desktop::open_uri`, copy-to-clipboard fallback, and Cancel; zero telemetry or automatic requests).
+- Fixed a settings tooltip that could stay visible after using the support dialog.
+- Verified with 72 Rust tests, `cargo-horizon-mod check`, and live Windows x64 gameplay checks on both `nightly-2026-11-22-f1bb66f` and `nightly-2026-11-18-0b14f8a`.
+
+## 0.1.0-rc.2
+
+- Pin the native package to Horizon Nightly `nightly-2026-11-22-f1bb66f`, Minecraft 26.3.
+- Use Horizon Launcher 0.2.108 to build the native function patch for this Nightly. This compatibility release keeps the RC 1 animation code.
+- Provide a separate RC 2 package for Horizon Nightly `0b14f8a`.
+
+
 ## 0.1.0-rc.1 — 2026-12-02
 
 Candidate for the first public release of the unofficial Rust port of Smooth Scrolling 3.0.2 for Horizon.
