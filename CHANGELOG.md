@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Fixed shorter mouse-wheel steps on automatically supported settings pages, including GUI Tween and Horizon's graphics and controller screens. These pages now use the configured Entry List step in GUI pixels.
+- Universal Speed is applied once. Wheel controls, controller input, touchpad gestures, and classic-list adapters retain their existing behavior.
+
 ## 0.1.0 — 2026-12-04
 
 - Extended smooth scrolling to Horizon settings, mod pages, and more vanilla menus, including two-axis movement in Advancements.

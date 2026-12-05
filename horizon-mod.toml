@@ -1,6 +1,6 @@
 id = "smooth_scrolling"
 name = "Smooth Scrolling"
-version = "0.1.0"
+version = "0.1.1"
 description = "Unofficial Rust port of Smooth Scrolling 3.0.2 by SmajloSlovakian (Smajslo), extended with Universal Smooth Scrolling for Horizon settings, menus, vanilla screens, and compatible mods."
 authors = ["sivorytks"]
 license = "GPL-3.0-only"

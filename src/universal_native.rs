@@ -82,6 +82,7 @@ enum OptionsWheelCapture {
         page: Page,
         kind: u16,
         capture: InputCapture,
+        amount: f32,
         touchpad: bool,
         controller: bool,
     },
@@ -106,6 +107,7 @@ enum OptionsWheelCapture {
     Flat {
         page: Page,
         capture: InputCapture,
+        amount: f32,
         touchpad: bool,
         controller: bool,
     },
@@ -547,6 +549,7 @@ pub fn options_wheel_start(game: &mut Game<'_>, amount: f32) {
                 page,
                 kind,
                 capture,
+                amount,
                 touchpad: is_touchpad,
                 controller: is_controller,
             }));
@@ -685,11 +688,54 @@ pub fn options_wheel_start(game: &mut Game<'_>, amount: f32) {
             OPTIONS_CAPTURE.replace(Some(OptionsWheelCapture::Flat {
                 page,
                 capture,
+                amount,
                 touchpad: is_touchpad,
                 controller: is_controller,
             }));
         }
     }
+}
+
+/// Both OptionsUi::scroll and settings_shell::Shell::scroll use 18 GUI pixels
+/// per notch on the supported Horizon revisions. Rerun only the scroll-only
+/// operation after the host confirms it did not hand the event to a control.
+fn options_pixel_wheel_target(
+    game: &mut Game<'_>,
+    shell_kind: Option<u16>,
+    capture: InputCapture,
+    accepted: f64,
+    amount: f32,
+    is_touchpad: bool,
+    is_controller: bool,
+) -> (f64, smooth_scrolling_core::universal_scroll::UniversalSettings) {
+    let cfg = settings::current();
+    if is_controller || is_touchpad || (accepted - capture.working).abs() <= 1e-4 {
+        return (accepted, cfg.universal);
+    }
+
+    let calibrated = cfg.universal.wheel_amount(amount, cfg.entry_list.pixels_per_notch, 18.0);
+    let accepted = if calibrated == amount {
+        accepted
+    } else {
+        let size = game.gui_size();
+        let options = &mut game.ui.options;
+        if let Some(kind) = shell_kind {
+            shell_scroll_set(options, kind, capture.working);
+            // Shells route directly to their scroll gesture and ignore the cursor.
+            options.scroll_at(&game.settings, size, (0.0, 0.0), calibrated);
+            shell_scroll_get(options, kind).map_or(accepted, |(offset, _)| offset)
+        } else {
+            options.scroll = capture.working as f32;
+            options.scroll(&game.settings, size, calibrated);
+            f64::from(options.scroll)
+        }
+    };
+    // The calibrated host call already applied the universal speed setting.
+    let universal = smooth_scrolling_core::universal_scroll::UniversalSettings {
+        speed_percent: 100.0,
+        ..cfg.universal
+    };
+    (accepted, universal)
 }
 
 pub fn options_wheel_end(game: &mut Game<'_>) {
@@ -703,6 +749,7 @@ pub fn options_wheel_end(game: &mut Game<'_>) {
             page,
             kind,
             capture,
+            amount,
             touchpad: is_touchpad,
             controller: is_controller,
         } => {
@@ -712,13 +759,15 @@ pub fn options_wheel_end(game: &mut Game<'_>) {
             let Some((accepted, _)) = shell_scroll_get(&game.ui.options, kind) else {
                 return;
             };
+            let (accepted, universal) =
+                options_pixel_wheel_target(game, Some(kind), capture, accepted, amount, is_touchpad, is_controller);
             let (next, scrolled) = POOL.with_borrow_mut(|pool| {
                 pool.end_input(
                     capture,
                     accepted,
                     is_touchpad,
                     is_controller,
-                    cfg.universal,
+                    universal,
                     cfg.entry_list.smoothness_percent,
                 )
             });
@@ -836,6 +885,7 @@ pub fn options_wheel_end(game: &mut Game<'_>) {
         OptionsWheelCapture::Flat {
             page,
             capture,
+            amount,
             touchpad: is_touchpad,
             controller: is_controller,
         } => {
@@ -843,13 +893,15 @@ pub fn options_wheel_end(game: &mut Game<'_>) {
                 return;
             }
             let accepted = f64::from(game.ui.options.scroll);
+            let (accepted, universal) =
+                options_pixel_wheel_target(game, None, capture, accepted, amount, is_touchpad, is_controller);
             let (next, scrolled) = POOL.with_borrow_mut(|pool| {
                 pool.end_input(
                     capture,
                     accepted,
                     is_touchpad,
                     is_controller,
-                    cfg.universal,
+                    universal,
                     cfg.entry_list.smoothness_percent,
                 )
             });

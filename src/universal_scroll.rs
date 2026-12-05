@@ -60,6 +60,13 @@ impl Default for UniversalSettings {
 }
 
 impl UniversalSettings {
+    /// Convert physical wheel notches to the shared entry-list distance, in the
+    /// host handler's input units. Zero entry-list speed retains the host step.
+    pub fn wheel_amount(&self, amount: f32, pixels_per_notch: f64, host_step: f64) -> f32 {
+        let step = if pixels_per_notch > 0.0 { pixels_per_notch } else { host_step };
+        (f64::from(amount) * step / host_step * self.speed_multiplier()) as f32
+    }
+
     pub fn domain_enabled(&self, domain: ScrollDomain) -> bool {
         if !self.enabled {
             return false;
