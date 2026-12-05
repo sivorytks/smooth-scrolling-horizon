@@ -5,17 +5,17 @@
 <p align="center">Smooth scrolling and UI animations for Horizon Rust Edition.</p>
 
 <p align="center">
-  <a href="https://github.com/sivorytks/smooth-scrolling-horizon/releases/tag/v0.1.0">Download v0.1.0</a> ·
+  <a href="https://github.com/sivorytks/smooth-scrolling-horizon/releases/tag/v0.1.1">Download v0.1.1</a> ·
   <a href="#compatibility">Compatibility</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/sivorytks/smooth-scrolling-horizon/issues/new/choose">Report a bug</a>
 </p>
 
-## What's new in 0.1.0
+## What's new in 0.1.1
 
-- **More screens.** Smooth scrolling now covers Horizon graphics, controller and shader settings, mod browsers, compatible mod pages, and more vanilla screens, including Statistics and Advancements.
-- **More input options.** The controller's right stick and keyboard focus now scroll smoothly. Scrollbar drags and touchpad gestures respond directly.
-- **More control.** A new bilingual settings section lets you toggle groups of screens and adjust scrolling speed and smoothness. Existing settings files continue to work.
+- Fixed shorter mouse-wheel steps in automatically supported settings pages, including GUI Tween and Horizon graphics and controller settings. They now use the configured Entry List step.
+- Kept the same easing, touchpad behavior, controller input, and classic-list scrolling.
+- Verified on Horizon Nightly `0b14f8a` alongside GUI Tween `0.1.0-beta.1`.
 
 The port also animates the hotbar, chat, command suggestions, Creative inventory, and text fields. See the [screen coverage list](SCROLL_COVERAGE.md) for details.
 
@@ -36,13 +36,13 @@ These source packages target exact Horizon Nightlies. Verified on Windows x64 wi
 | Horizon Nightly | Download |
 | --- | --- |
 | Nov 22, `f1bb66f` | [smooth_scrolling-0.1.0.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/smooth_scrolling-0.1.0.hmod) |
-| Nov 18, `0b14f8a` | [smooth_scrolling-0.1.0-horizon-0b14f8a.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/smooth_scrolling-0.1.0-horizon-0b14f8a.hmod) |
+| Nov 18, `0b14f8a` | [smooth_scrolling-0.1.1-horizon-0b14f8a.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.1/smooth_scrolling-0.1.1-horizon-0b14f8a.hmod) |
 
 Full visual parity with the Java mod, other Horizon revisions and platforms, physical precision touchpads, and interactive OS IME remain unverified.
 
 ## Install
 
-1. Download one `.hmod` matching your profile's Nightly. Compare its hash with the [SHA256SUMS](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/SHA256SUMS) from the same release.
+1. Download one `.hmod` matching your profile's Nightly. Compare its hash with the `SHA256SUMS` from the same release.
 2. Put it in your profile's `horizon-native-mods/` folder and enable Smooth Scrolling in Horizon Launcher.
 3. Choose **Build and play**. The launcher needs the matching signed Horizon SDK and source.
 
@@ -54,7 +54,7 @@ Use Rust with edition 2024 support and Python 3.11 or newer.
 
 ```powershell
 cargo test --release --locked --offline
-python scripts/package-source.py target/smooth_scrolling-0.1.0.hmod
+python scripts/package-source.py target/smooth_scrolling-0.1.1-horizon-0b14f8a.hmod
 ```
 
 The packager uses the native manifest and the primary Horizon pin. See the [Horizon native mod guide](https://playhorizon.dev/docs/make-a-mod) for the build and installation workflow.
