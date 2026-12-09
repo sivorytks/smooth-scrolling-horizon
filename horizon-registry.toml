@@ -7,6 +7,6 @@ An unofficial Rust port of Smooth Scrolling 3.0.2 for Horizon Rust Edition. Smaj
 
 Smooth chat, hotbar, command suggestions, Creative inventory, supported menus and text fields. Includes configurable speeds, touchpad inertia and in-game settings.
 
-Verified with Minecraft 26.3 on Windows x64, Horizon Nightly `nightly-2026-11-22-f1bb66f` (`f1bb66f353cf67f2aa4665293fc75c8d91186fc7`) and Launcher 0.2.108. Comparisons cover selected Java 3.0.2 scenarios. Full visual parity remains unverified.
+Verified with Minecraft 26.3 on Windows x64, Horizon Nightly `nightly-2026-12-06-11cd443` (`11cd4438f756aa5ed1fb90802dfde0cf7a9e38be`) and Launcher 0.2.109-mirror.5. Comparisons cover selected Java 3.0.2 scenarios. Full visual parity remains unverified.
 """
 license = "GPL-3.0-only"

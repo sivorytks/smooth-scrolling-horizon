@@ -35,6 +35,7 @@ These source packages target exact Horizon Nightlies. Verified on Windows x64 wi
 
 | Horizon Nightly | Download |
 | --- | --- |
+| Dec 6, `11cd443` | smooth_scrolling-0.1.1-horizon-11cd443.hmod (built from this repository; package with `scripts/package-source.py`) |
 | Nov 22, `f1bb66f` | [smooth_scrolling-0.1.0.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/smooth_scrolling-0.1.0.hmod) |
 | Nov 18, `0b14f8a` | [smooth_scrolling-0.1.1-horizon-0b14f8a.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.1/smooth_scrolling-0.1.1-horizon-0b14f8a.hmod) |
 
