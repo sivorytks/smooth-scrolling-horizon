@@ -11,11 +11,15 @@
   <a href="https://github.com/sivorytks/smooth-scrolling-horizon/issues/new/choose">Report a bug</a>
 </p>
 
-## What's new in 0.1.1
+## What's new in 0.1.2
+
+- Added a package for Horizon Nightly 2026-12-06 (`11cd443`), the build the Horizon mod registry is pinned to. The title-screen frame hook now targets `Game::hud_layers_into` because `hud_layers` no longer exists outside tests in that build. No other behavior change.
+
+## Earlier: 0.1.1
 
 - Fixed shorter mouse-wheel steps in automatically supported settings pages, including GUI Tween and Horizon graphics and controller settings. They now use the configured Entry List step.
 - Kept the same easing, touchpad behavior, controller input, and classic-list scrolling.
-- Verified on Horizon Nightly `0b14f8a` alongside GUI Tween `0.1.0-beta.1`.
+- Verified on Horizon Nightly `0b14f8a`.
 
 The port also animates the hotbar, chat, command suggestions, Creative inventory, and text fields. See the [screen coverage list](SCROLL_COVERAGE.md) for details.
 
@@ -31,12 +35,12 @@ The port also animates the hotbar, chat, command suggestions, Creative inventory
 
 ## Compatibility
 
-These source packages target exact Horizon Nightlies. Verified on Windows x64 with Minecraft 26.3 and Horizon Launcher 0.2.108.
+These source packages target exact Horizon Nightlies. Verified on Windows x64 with Minecraft 26.3 and Horizon Launcher 0.2.108 (`0b14f8a`, `f1bb66f`) and 0.2.109-mirror.5 (`11cd443`).
 
 | Horizon Nightly | Download |
 | --- | --- |
-| Dec 6, `11cd443` | smooth_scrolling-0.1.1-horizon-11cd443.hmod (built from this repository; package with `scripts/package-source.py`) |
-| Nov 22, `f1bb66f` | [smooth_scrolling-0.1.0.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/smooth_scrolling-0.1.0.hmod) |
+| Dec 6, `11cd443` | [smooth_scrolling-0.1.2-horizon-11cd443.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.2/smooth_scrolling-0.1.2-horizon-11cd443.hmod) |
+| Nov 22, `f1bb66f` | [smooth_scrolling-0.1.0.hmod (version 0.1.0)](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.0/smooth_scrolling-0.1.0.hmod) |
 | Nov 18, `0b14f8a` | [smooth_scrolling-0.1.1-horizon-0b14f8a.hmod](https://github.com/sivorytks/smooth-scrolling-horizon/releases/download/v0.1.1/smooth_scrolling-0.1.1-horizon-0b14f8a.hmod) |
 
 Full visual parity with the Java mod, other Horizon revisions and platforms, physical precision touchpads, and interactive OS IME remain unverified.
@@ -55,7 +59,7 @@ Use Rust with edition 2024 support and Python 3.11 or newer.
 
 ```powershell
 cargo test --release --locked --offline
-python scripts/package-source.py target/smooth_scrolling-0.1.1-horizon-0b14f8a.hmod
+python scripts/package-source.py target/smooth_scrolling-0.1.2-horizon-11cd443.hmod
 ```
 
 The packager uses the native manifest and the primary Horizon pin. See the [Horizon native mod guide](https://playhorizon.dev/docs/make-a-mod) for the build and installation workflow.

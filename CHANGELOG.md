@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+- Added a package for Horizon Nightly 2026-12-06 (`11cd443`, commit `11cd4438f756aa5ed1fb90802dfde0cf7a9e38be`), the build the Horizon mod registry is pinned to.
+- The title-screen frame hook now targets `Game::hud_layers_into`: in that build `hud_layers` is `#[cfg(test)]`-only and the mixin engine rejects it (`E_MIXIN_NOT_REPLACEABLE`). No other source change.
+- The `0.1.1` release keeps the `0b14f8a` package.
+
 ## 0.1.1
 
-- Retargeted the native package to Horizon Nightly 2026-12-06 (`11cd443`). The title-screen frame hook now targets `Game::hud_layers_into`, because `hud_layers` became `#[cfg(test)]`-only in that build and the mixin engine rejects it (`E_MIXIN_NOT_REPLACEABLE`).
 - Fixed shorter mouse-wheel steps on automatically supported settings pages, including GUI Tween and Horizon's graphics and controller screens. These pages now use the configured Entry List step in GUI pixels.
 - Universal Speed is applied once. Wheel controls, controller input, touchpad gestures, and classic-list adapters retain their existing behavior.
 
