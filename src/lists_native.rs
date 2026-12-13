@@ -157,7 +157,8 @@ struct OptionsList {
     key: Option<(usize, Page, (f32, f32))>,
     list: NativeList,
     center_language: bool,
-    before: Option<(f64, f64, f32, bool)>,
+    max_known: Option<f64>,
+    before: Option<(f64, f64, f32, bool, bool)>,
 }
 
 thread_local! { static OPTIONS_LIST: RefCell<OptionsList> = RefCell::default(); }
@@ -169,9 +170,11 @@ fn classic(options: &OptionsUi) -> bool {
 }
 
 fn classic_set(options: &mut OptionsUi, value: f64) {
-    if options.scroll != value as f32 {
-        options.scroll = value as f32;
-        options.layout_changed();
+    // OptionsUi::built_layout already keys its layout cache on `(w, h, self.rev, self.scroll.to_bits())`,
+    // so changing `scroll` alone never needs `layout_changed()` (which would bump `rev` and discard caches).
+    let next = value as f32;
+    if options.scroll != next {
+        options.scroll = next;
     }
 }
 
@@ -195,7 +198,11 @@ pub fn classic_frame(options: &mut OptionsUi, size: (f32, f32)) {
             return
         }
         state.finish_initial_layout(options);
-        if options.scrollbar_drag_y.is_some() { state.list = NativeList::default(); return }
+        if options.scrollbar_drag_y.is_some() {
+            state.list = NativeList::default();
+            state.max_known = None;
+            return;
+        }
         let value = state.list.frame(key.0, f64::from(options.scroll), f64::from(f32::MAX), Instant::now());
         classic_set(options, value);
     });
@@ -210,10 +217,11 @@ pub fn classic_start(game: &mut super::Game<'_>, amount: f32) {
     {
         return;
     }
-    if (!is_controller && game.settings.extras.wheel_cycles_settings) || !amount.is_finite() {
+    if !amount.is_finite() {
         return;
     }
     let size = game.gui_size();
+    let cycles_widgets = !is_controller && game.settings.extras.wheel_cycles_settings;
     let options = &mut game.ui.options;
     if !classic(options) || options.scrollbar_drag_y.is_some() { return }
     OPTIONS_LIST.with_borrow_mut(|state| {
@@ -223,26 +231,81 @@ pub fn classic_start(game: &mut super::Game<'_>, amount: f32) {
         let current = f64::from(options.scroll);
         let working = state.list.working_offset(owner, current, f64::from(f32::MAX));
         let is_touchpad = !is_controller && smooth_scrolling_core::touchpad::event_is_touchpad();
-        state.before = Some((current, working, amount, is_touchpad));
-        classic_set(options, working);
+        state.before = Some((current, working, amount, is_touchpad, cycles_widgets));
+        // When `wheel_cycles_settings` is on, keep `options.scroll` at the visual offset so
+        // Horizon hit-tests the widget actually under the cursor before deciding whether to scroll.
+        if !cycles_widgets {
+            classic_set(options, working);
+        }
     });
 }
 
 pub fn classic_end(game: &mut super::Game<'_>) {
     let is_controller = game.pad_stick_scroll();
     OPTIONS_LIST.with_borrow_mut(|state| {
-        let Some((previous, working, amount, touchpad)) = state.before.take() else { return };
+        let Some((previous, working, amount, touchpad, cycles_widgets)) = state.before.take() else { return };
         let Some((owner, page, size)) = state.key else { return };
         let options = &mut game.ui.options;
         if options.page() != page { return }
-        if f64::from(options.scroll) == working { classic_set(options, previous); return }
-        let speed = smooth_scrolling_core::settings::current().entry_list.pixels_per_notch;
-        if !is_controller && speed != 0.0 {
-            // Let the existing layout compute its exact bounds at the configured distance.
-            options.scroll = working as f32;
-            options.scroll(&game.settings, size, amount * speed as f32 / 18.0);
+        let base = if cycles_widgets { previous } else { working };
+        let after = f64::from(options.scroll);
+        if after == base {
+            classic_set(options, previous);
+            return;
         }
-        let accepted = f64::from(options.scroll);
+        let delta = after - base;
+        let expected_host_delta = f64::from(-amount) * 18.0;
+        // If scrolling down clamped early, record the exact bottom bound for this page/size.
+        if delta > 0.0 && delta + 0.5 < expected_host_delta {
+            state.max_known = Some(after);
+        }
+        let speed = smooth_scrolling_core::settings::current().entry_list.pixels_per_notch;
+        let accepted = if !is_controller && speed != 0.0 {
+            let scaled_delta = if cycles_widgets {
+                f64::from(-amount) * speed
+            } else if (speed - 18.0).abs() < 1e-3 {
+                delta
+            } else {
+                f64::from(-amount) * speed
+            };
+            let candidate = working + scaled_delta;
+            if candidate <= 0.0 {
+                0.0
+            } else if scaled_delta < 0.0 {
+                // Scrolling up never exceeds the bottom bound: avoid a redundant layout rebuild.
+                candidate
+            } else if let Some(max) = state.max_known {
+                candidate.min(max)
+            } else if (speed - 18.0).abs() < 1e-3 && !cycles_widgets {
+                after
+            } else {
+                // Compute the exact bottom bound once via Horizon's layout.
+                options.scroll = working as f32;
+                options.scroll(&game.settings, size, amount * speed as f32 / 18.0);
+                let clamped = f64::from(options.scroll);
+                if clamped + 0.5 < candidate {
+                    state.max_known = Some(clamped);
+                }
+                clamped
+            }
+        } else if cycles_widgets {
+            let candidate = (working + delta).max(0.0);
+            if let Some(max) = state.max_known {
+                candidate.min(max)
+            } else if delta > 0.0 && candidate > after {
+                options.scroll = working as f32;
+                options.scroll(&game.settings, size, amount);
+                let clamped = f64::from(options.scroll);
+                if clamped + 0.5 < candidate {
+                    state.max_known = Some(clamped);
+                }
+                clamped
+            } else {
+                candidate
+            }
+        } else {
+            after
+        };
         let result = state.list.accept_native_target(owner, previous, accepted, touchpad);
         classic_set(options, result);
     });

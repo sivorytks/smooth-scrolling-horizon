@@ -33,6 +33,25 @@ fn station_frame(game: &mut Game<'_>) {
                 smooth_scrolling_core::universal_scroll::ScrollDomain::Vanilla,
             );
             s.stonecutter_scroll_to(next as f32);
+        } else if s.kind == Kind::Merchant
+            && let Some(m) = s.merchant.as_mut()
+            && m.session.offers.len() > 7
+        {
+            let max = m.session.offers.len() - 7;
+            let next = crate::game::smooth_universal::pool_frame(
+                smooth_scrolling_core::universal_scroll::ContainerKey::new(
+                    crate::game::smooth_universal::KIND_MERCHANT,
+                    owner,
+                    0,
+                ),
+                m.scroll as f64,
+                0.0,
+                max as f64,
+                m.dragging,
+                true,
+                smooth_scrolling_core::universal_scroll::ScrollDomain::Vanilla,
+            );
+            m.scroll = (next.round().clamp(0.0, max as f64)) as usize;
         }
     }
 }

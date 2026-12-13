@@ -47,6 +47,7 @@ pub const KIND_DIALOG_MULTI: u16 = 28;
 pub const KIND_CODE_OF_CONDUCT: u16 = 29;
 pub const KIND_LOOM: u16 = 30;
 pub const KIND_STONECUTTER: u16 = 31;
+pub const KIND_MERCHANT: u16 = 32;
 
 pub const SLOT_PRIMARY: usize = 0;
 pub const SLOT_SECONDARY: usize = 1;
@@ -400,13 +401,13 @@ fn universal_flat_domain(game: &Game<'_>, page: Page) -> Option<ScrollDomain> {
         Page::Horizon | Page::Pvp | Page::Music | Page::Agent => Some(ScrollDomain::Extras),
         Page::ModBrowser | Page::ModProject | Page::Added(_) => Some(ScrollDomain::Mods),
         Page::NativeMod(i) => {
-            // Smooth Scrolling's own settings screen has its own dedicated smooth scroller.
+            // Mods that replace Page::NativeMod with their own smooth-scrolling screen.
             if game
                 .settings
                 .mods
                 .installed
                 .get(i)
-                .is_some_and(|row| row.id == "smooth_scrolling")
+                .is_some_and(|row| matches!(row.id.as_str(), "smooth_scrolling" | "gui_tween" | "betterclouds"))
             {
                 None
             } else {
@@ -503,7 +504,6 @@ pub fn options_frame(game: &mut Game<'_>) {
         let next = pool_frame(key, current, 0.0, MAX_UNBOUNDED, held, true, domain);
         if game.ui.options.scroll != next as f32 {
             game.ui.options.scroll = next as f32;
-            game.ui.options.layout_changed();
         }
     }
 }
@@ -714,8 +714,11 @@ fn options_pixel_wheel_target(
     }
 
     let calibrated = cfg.universal.wheel_amount(amount, cfg.entry_list.pixels_per_notch, 18.0);
-    let accepted = if calibrated == amount {
+    let accepted = if (calibrated - amount).abs() < 1e-4 {
         accepted
+    } else if shell_kind.is_none() && accepted < capture.working {
+        // Scrolling up toward 0.0 never hits the bottom bound: compute directly without a second layout rebuild.
+        (capture.working - f64::from(calibrated) * 18.0).max(0.0)
     } else {
         let size = game.gui_size();
         let options = &mut game.ui.options;
@@ -906,7 +909,6 @@ pub fn options_wheel_end(game: &mut Game<'_>) {
                 )
             });
             game.ui.options.scroll = next as f32;
-            game.ui.options.layout_changed();
             if scrolled && !is_controller {
                 touchpad::set_wheel_accepted(true);
             }
@@ -1022,7 +1024,6 @@ pub fn options_key_end(game: &mut Game<'_>) {
         );
         if game.ui.options.scroll != next as f32 {
             game.ui.options.scroll = next as f32;
-            game.ui.options.layout_changed();
         }
     }
 }
