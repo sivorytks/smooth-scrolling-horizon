@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+- The villager trade list and the startup loading screen's lists now scroll smoothly.
+- Fixed smooth scrolling being switched off on nine settings pages when the wheel-cycles-settings option was on.
+- Fewer settings layout rebuilds while scrolling.
+- Steps aside on mod pages that handle their own scrolling, such as GUI Tween 0.1.2.
+
+Known limitation: scrolling long settings lists, Key Binds in particular, still lowers 1% low FPS, because Horizon rebuilds the page layout on every scrolled frame.
+
+Checked in game on Windows x64, Nightly `11cd443`. The startup loading screen was not checked.
+
 ## 0.1.2
 
 - Added a package for Horizon Nightly 2026-12-06 (`11cd443`, commit `11cd4438f756aa5ed1fb90802dfde0cf7a9e38be`), the build the Horizon mod registry is pinned to.
